@@ -1,22 +1,33 @@
-// Seleciona todos os links do cabeçalho
-const headerLinks = document.querySelectorAll('header a');
+const header = document.querySelector('.site-header');
+const menuToggle = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#menu-principal');
 
-// Adiciona um evento de clique a cada link
-headerLinks.forEach(link => {
-    link.addEventListener('click', (event) => {
-        event.preventDefault(); // Evita o comportamento padrão do link
+const closeMenu = () => {
+  menu?.classList.remove('is-open');
+  menuToggle?.setAttribute('aria-expanded', 'false');
+};
 
-        // Obtém o ID da seção correspondente a partir do atributo href
-        const sectionId = link.getAttribute('href').substring(1);
-        const section = document.getElementById(sectionId);
-
-        // Rola suavemente até a seção correspondente
-        if (section) {
-            section.scrollIntoView({ behavior: 'smooth' });
-        }
-    });
+menuToggle?.addEventListener('click', () => {
+  const isOpen = menu?.classList.toggle('is-open');
+  menuToggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
 });
 
-// Seleciona o botão de voltar ao topo
-const backToTopButton = document.getElementById('back-to-top');
-// Adiciona um evento de clique ao botão
+menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+const handleHeader = () => header?.classList.toggle('scrolled', window.scrollY > 20);
+window.addEventListener('scroll', handleHeader, { passive: true });
+handleHeader();
+
+const revealObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+const year = document.querySelector('#current-year');
+if (year) year.textContent = new Date().getFullYear();
